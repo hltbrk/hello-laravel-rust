@@ -7,7 +7,8 @@ Uygulama bilerek küçük tutuldu: her özellik tek bir kavramı gösteriyor.
 
 - **Selamlama endpoint'leri:** `/hello`, `/hello/{name}`, `/hello/{lang}/{name}` düz metin selam döndürür.
   Dil URL'den (`tr` / `en`) ya da `Accept-Language` header'ından gelir; desteklenmeyen dil (`/hello/de/ali`) 404 olur.
-- **Link listesi:** `/` uygulamadaki sayfaları `route!` ile üretilmiş linklerle listeler.
+- **Link listesi:** `/` uygulamadaki sayfaları (`/hello` sayfaları, Selam Duvarı `/wall` ve `/api/stats`)
+  `route!` ile üretilmiş linklerle listeler.
 - **İstatistik API'si:** `/api/stats` verilen selam ve duvardaki mesaj sayısını JSON olarak döndürür.
 - **Selam Duvarı:** `/wall` Inertia + React sayfası. Ziyaretçiler isim, dil ve mesaj bırakır; herkes herkesin
   selamını görür. Header'daki "Duvarda N selam var" rozeti shared prop'tan gelir.
@@ -47,8 +48,7 @@ npm run types:check && npm run check
 
 ## Ekran görüntüsü
 
-<!-- Selam Duvarı ekran görüntüsünü buraya ekleyin, ör. docs/wall.png -->
-_(Eklenecek: `/wall` sayfası — form, toast ve mesaj kartları.)_
+![Selam Duvarı](docs/wall.png)
 
 ## Benchmark
 
@@ -86,3 +86,7 @@ ve veritabanı kolonu (`WallMessage::lang`). Frontend'de karşılığı `type La
 - `Greeter` sayacı bellekte tutulur: process yeniden başlayınca sıfırlanır ve her process'in (server, queue worker)
   kendi sayacı vardır. `total_messages` ise veritabanından gelir.
 - Starter'dan kalan `src/http/handlers/welcome.rs` ve `tests/welcome.rs` artık `/` sayfasını temsil etmiyor.
+
+## Nasıl geliştirildi
+Önce Laravel Rust dokümantasyonunun Architecture Concepts ve Routing bölümlerini okudum. Sonra yapay zekâyla bir öğrenme planı hazırladım (docs/gelistirme-plani.md). Kodu bir AI agent yazdı. Ben her aşamada ne yapılacağına karar verdim, açıklamaları okudum, kodu inceledim, çalıştırıp test ettim. Bazı kararlar benim: once'ı ilk aşamada zorlama olduğu için kullanmadım, gerçek bir ihtiyaç çıkınca ekledim. Ana sayfanın kafa karıştırdığını görüp düzelttim.
+[docs/gelistirme-plani.md](docs/gelistirme-plani.md)

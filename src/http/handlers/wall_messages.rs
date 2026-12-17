@@ -43,13 +43,13 @@ pub async fn index() -> laravel::Result<Page> {
 
     head::merge(Head::new().title("Selam Duvarı"));
 
-    Ok(inertia::render("Wall/Index", props! { messages, messageCount => total }))
+    Ok(inertia::render(
+        "Wall/Index",
+        props! { messages, messageCount => total },
+    ))
 }
 
-pub async fn store(
-    greeter: Inject<Greeter>,
-    Valid(input): Valid<NewWallMessage>,
-) -> laravel::Result<Redirect> {
+pub async fn store(greeter: Inject<Greeter>, Valid(input): Valid<NewWallMessage>) -> laravel::Result<Redirect> {
     let toast = greeter.greet(input.lang, &input.name);
 
     create!(WallMessage { ..input }).await?;

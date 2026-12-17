@@ -1,5 +1,6 @@
 use laravel::prelude::*;
 
+use crate::http::handlers::{stats, wall_messages};
 use crate::services::greeter::{Greeter, Lang};
 
 pub async fn home() -> laravel::Result<String> {
@@ -8,6 +9,8 @@ pub async fn home() -> laravel::Result<String> {
         route!(show, "Ali")?,
         route!(show_localized, "tr", "Ali")?,
         route!(show_localized, "en", "Ali")?,
+        route!(wall_messages::index)?,
+        route!(stats::show)?,
     ];
 
     Ok(format!("Pages:\n{}\n", pages.join("\n")))
