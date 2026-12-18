@@ -16,8 +16,8 @@ Uygulama bilerek küçük tutuldu: her özellik tek bir kavramı gösteriyor.
 
 ## Docker ile çalıştırma (tek komut)
 
-Gereksinim: Docker Desktop. `.env` dosyasında `APP_KEY` ve `DB_PASSWORD` dolu olmalı
-(`cp .env.example .env`, `DB_PASSWORD`'ü doldur, `APP_KEY` için `laravel key:generate`).
+Gereksinim: Docker Desktop. `.env` dosyasında `APP_KEY` ve `DB_PASSWORD` dolu olmalı: `.env`'i ve `APP_KEY`'i
+"Geliştirme ortamında çalıştırma" bölümündeki ilk dört komutla oluştur (`key:generate` Redis'in açık olmasını ister).
 
 ```sh
 docker compose up --build            # http://localhost:8000/wall (ilk build ~2 dk)
@@ -60,11 +60,17 @@ Gereksinimler: Rust 1.99+, Node.js LTS, Docker Desktop, Laravel CLI (`curl -fsSL
 
 ```sh
 npm install                          # laravel new zaten yaptıysa gerekmez
-docker compose up -d --wait postgres redis   # port'ları compose.override.yaml açar (yalnızca 127.0.0.1)
+cp .env.example .env
+APP_KEY=placeholder docker compose up -d --wait postgres redis   # port'ları compose.override.yaml açar (yalnızca 127.0.0.1)
+laravel key:generate                 # gerçek APP_KEY'i .env'e yazar
 laravel migrate
 laravel db:seed wall_messages        # opsiyonel: duvara iki örnek mesaj
 laravel dev                          # http://127.0.0.1:8000
 ```
+
+Sıra önemli: compose, `.env`'de `APP_KEY` boşsa `postgres` ve `redis`'i de başlatmaz (`${APP_KEY:?}`); `laravel key:generate`
+ise uygulamayı boot ettiği için Redis'siz çalışmaz (bkz. Bilinen notlar). `APP_KEY=placeholder` yalnızca o tek komut için
+bu döngüyü kırar ve hiçbir yere yazılmaz; gerçek anahtarı bir sonraki satır üretir.
 
 `laravel dev` ile Docker'daki `app` aynı anda çalışmaz (ikisi de 8000 port'unu kullanır): `docker compose stop app`.
 
