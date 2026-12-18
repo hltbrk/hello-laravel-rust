@@ -1,0 +1,35 @@
+# Version control and editor/agent folders
+.git
+.github
+.agents
+.vscode
+.idea
+
+# Secrets and machine-specific settings: configuration comes from the environment at runtime
+.env
+.env.*
+!.env.example
+.cargo/config.local.toml
+
+# Build output and dependencies are rebuilt inside the image
+target
+node_modules
+public/build
+public/hot
+bootstrap/ssr
+
+# Local runtime data (SQLite files, logs, sessions); keep the folders themselves
+storage/app/*
+!storage/app/.gitignore
+storage/logs/*
+!storage/logs/.gitignore
+storage/framework
+
+# Not needed to build or run the app
+docs
+tests
+*.md
+compose.yaml
+compose.override.yaml
+Dockerfile
+.dockerignore

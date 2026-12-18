@@ -5,7 +5,8 @@ use laravel::prelude::*;
 use serde::Serialize;
 
 use crate::models::{WallMessage, message_count};
-use crate::services::greeter::{Greeter, Lang};
+use crate::services::greeter::Lang;
+use crate::services::greeting_counter::GreetingCounter;
 
 #[derive(Serialize)]
 pub struct WallCard {
@@ -49,8 +50,12 @@ pub async fn index() -> laravel::Result<Page> {
     ))
 }
 
-pub async fn store(greeter: Inject<Greeter>, Valid(input): Valid<NewWallMessage>) -> laravel::Result<Redirect> {
-    let toast = greeter.greet(input.lang, &input.name);
+pub async fn store(
+    counter: Inject<dyn GreetingCounter>,
+    Valid(input): Valid<NewWallMessage>,
+) -> laravel::Result<Redirect> {
+    counter.increment().await?;
+    let toast = input.lang.greet(&input.name);
 
     create!(WallMessage { ..input }).await?;
 

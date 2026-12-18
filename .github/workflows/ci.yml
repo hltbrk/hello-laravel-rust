@@ -16,13 +16,30 @@ jobs:
     rust:
         name: Rust
         runs-on: ubuntu-latest
+        # Tests need a real PostgreSQL: each parallel test borrows its own migrated copy (laravel_1, laravel_2, …),
+        # so the user must be allowed to create databases. Redis is not needed: src/testing.rs keeps sessions,
+        # cache and the greeting counter in memory.
+        services:
+            postgres:
+                image: postgres:18-alpine
+                env:
+                    POSTGRES_USER: laravel
+                    POSTGRES_PASSWORD: password
+                    POSTGRES_DB: laravel
+                ports:
+                    - 5432:5432
+                options: >-
+                    --health-cmd "pg_isready -U laravel -d laravel"
+                    --health-interval 5s
+                    --health-timeout 5s
+                    --health-retries 10
         env:
             CARGO_TERM_COLOR: always
             CARGO_INCREMENTAL: 0
             # Override .cargo/config.toml's shared local build-dir for rust-cache...
             CARGO_BUILD_BUILD_DIR: '{workspace-root}/target'
-            DB_CONNECTION: sqlite
-            DATABASE_URL: sqlite://storage/app/database.sqlite?mode=rwc
+            DB_CONNECTION: postgres
+            DATABASE_URL: postgres://laravel:password@127.0.0.1:5432/laravel
         steps:
             - uses: actions/checkout@v7
 
@@ -65,3 +82,12 @@ jobs:
 
             - name: Build assets
               run: npm run build
+
+    docker:
+        name: Docker image
+        runs-on: ubuntu-latest
+        steps:
+            - uses: actions/checkout@v7
+
+            - name: Build image
+              run: docker build -t hello-laravel .

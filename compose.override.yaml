@@ -1,0 +1,15 @@
+# Local-only additions, merged automatically by a plain `docker compose up` on your machine.
+# Servers (Coolify) route traffic through their proxy instead of publishing host ports.
+services:
+    app:
+        ports:
+            - '127.0.0.1:8000:8000'
+
+    # For `laravel dev` on the Mac; containers reach these as postgres:5432 and redis:6379
+    postgres:
+        ports:
+            - '127.0.0.1:5432:5432'
+
+    redis:
+        ports:
+            - '127.0.0.1:6379:6379'

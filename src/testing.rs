@@ -1,5 +1,9 @@
+use std::sync::Arc;
+
 use laravel::Application;
 use laravel::foundation::ApplicationBuilder;
+
+use crate::services::greeting_counter::{GreetingCounter, MemoryCounter};
 
 /// Create a fresh application for tests, reading `.env.testing` or `.env` with the overrides below.
 pub fn create() -> Application {
@@ -25,5 +29,8 @@ pub fn configure() -> ApplicationBuilder {
             ("SMS_SENDER", "log"),
             ("WORKFLOW_STORE", "memory"),
         ])
+        .with_services(|app| {
+            app.singleton_as(async |_| Ok(Arc::new(MemoryCounter::default()) as Arc<dyn GreetingCounter>));
+        })
         .refresh_database()
 }
