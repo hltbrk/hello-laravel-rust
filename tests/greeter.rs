@@ -1,4 +1,5 @@
-use app::services::greeter::{Greeter, Lang};
+use app::services::greeter::Lang;
+use app::services::greeting_counter::{GreetingCounter, MemoryCounter};
 
 #[laravel::test]
 fn each_language_has_its_own_greeting() {
@@ -7,11 +8,13 @@ fn each_language_has_its_own_greeting() {
 }
 
 #[laravel::test]
-fn the_greeter_counts_every_greeting() {
-    let greeter = Greeter::default();
+async fn the_memory_counter_counts_every_increment() -> laravel::Result<()> {
+    let counter = MemoryCounter::default();
 
-    assert_eq!(greeter.greet(Lang::Tr, "Ali"), "Merhaba, Ali!");
-    assert_eq!(greeter.greet(Lang::En, "Veli"), "Hello, Veli!");
+    counter.increment().await?;
+    counter.increment().await?;
 
-    assert_eq!(greeter.total(), 2);
+    assert_eq!(counter.total().await?, 2);
+
+    Ok(())
 }

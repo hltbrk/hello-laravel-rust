@@ -1,10 +1,11 @@
 use laravel::foundation::ApplicationBuilder;
+use laravel::prelude::*;
 use laravel::{Application, inertia, model};
 
 use crate::http::middleware::{HandleInertiaRequests, detect_locale, example_middleware};
 use crate::models::User;
 use crate::routes;
-use crate::services::greeter::Greeter;
+use crate::services::greeting_counter::GreetingCounter;
 
 laravel::db::migrations!(fn migrations = "database/migrations");
 
@@ -23,6 +24,8 @@ pub fn configure() -> ApplicationBuilder {
                 .health("/up");
         })
         .with_middleware(|middleware, _| {
+            // Behind Coolify's proxy, which terminates TLS and whose address Docker assigns
+            middleware.trust_proxies(["*"]);
             middleware.web(|web| {
                 web.append(inertia::middleware(HandleInertiaRequests))
                     .append(example_middleware)
@@ -30,7 +33,12 @@ pub fn configure() -> ApplicationBuilder {
             });
         })
         .booted(async |app| {
-            app.resolve::<Greeter>().await?;
+            // Fail fast: greetings can't be counted without Redis, so don't serve or run commands without it
+            app.resolve::<dyn GreetingCounter>()
+                .await?
+                .total()
+                .await
+                .context("the greeting counter can't reach its store (is Redis running?)")?;
 
             Ok(())
         })

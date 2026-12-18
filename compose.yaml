@@ -1,0 +1,79 @@
+# One command: `docker compose up --build` → http://localhost:8000
+# Secrets and per-machine values come from the environment (`.env` locally, the Coolify UI on a server);
+# nothing secret is written here. Host ports live in compose.override.yaml, which only local runs load.
+
+x-app: &app
+    build: .
+    image: hello-laravel
+    # Always build from this repo's Dockerfile; never try to pull an image named `hello-laravel`
+    pull_policy: build
+    environment:
+        APP_ENV: production
+        APP_DEBUG: 'false'
+        APP_KEY: ${APP_KEY:?}
+        APP_URL: ${APP_URL:-http://localhost:8000}
+        DB_CONNECTION: postgres
+        DATABASE_URL: postgres://${DB_USERNAME:-laravel}:${DB_PASSWORD:?}@postgres:5432/${DB_DATABASE:-laravel}
+        REDIS_URL: redis://redis:6379
+        SESSION_DRIVER: redis
+        CACHE_STORE: redis
+
+services:
+    app:
+        <<: *app
+        depends_on:
+            migrate:
+                condition: service_completed_successfully
+            postgres:
+                condition: service_healthy
+            redis:
+                condition: service_healthy
+        healthcheck:
+            test: ['CMD-SHELL', 'curl -fsS http://127.0.0.1:8000/up > /dev/null || exit 1']
+            interval: 10s
+            timeout: 3s
+            start_period: 10s
+            retries: 3
+        restart: unless-stopped
+
+    migrate:
+        <<: *app
+        command: ['migrate', '--force']
+        # Every command boots the app, and boot checks Redis (src/app.rs), so migrate needs Redis too
+        depends_on:
+            postgres:
+                condition: service_healthy
+            redis:
+                condition: service_healthy
+        restart: 'no'
+
+    postgres:
+        image: postgres:18-alpine
+        environment:
+            POSTGRES_USER: ${DB_USERNAME:-laravel}
+            POSTGRES_PASSWORD: ${DB_PASSWORD:?}
+            POSTGRES_DB: ${DB_DATABASE:-laravel}
+        volumes:
+            - pgdata:/var/lib/postgresql
+        healthcheck:
+            test: ['CMD-SHELL', 'pg_isready -U "$$POSTGRES_USER" -d "$$POSTGRES_DB"']
+            interval: 5s
+            timeout: 5s
+            retries: 10
+        restart: unless-stopped
+
+    redis:
+        image: redis:8-alpine
+        command: ['redis-server', '--appendonly', 'yes']
+        volumes:
+            - redisdata:/data
+        healthcheck:
+            test: ['CMD', 'redis-cli', 'ping']
+            interval: 5s
+            timeout: 5s
+            retries: 10
+        restart: unless-stopped
+
+volumes:
+    pgdata:
+    redisdata:

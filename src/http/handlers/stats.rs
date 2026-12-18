@@ -2,7 +2,7 @@ use laravel::prelude::*;
 use serde::Serialize;
 
 use crate::models::message_count;
-use crate::services::greeter::Greeter;
+use crate::services::greeting_counter::GreetingCounter;
 
 #[derive(Serialize)]
 pub struct Stats {
@@ -10,9 +10,9 @@ pub struct Stats {
     total_messages: u64,
 }
 
-pub async fn show(greeter: Inject<Greeter>) -> laravel::Result<Json<Stats>> {
+pub async fn show(counter: Inject<dyn GreetingCounter>) -> laravel::Result<Json<Stats>> {
     Ok(Json(Stats {
-        total_greetings: greeter.total(),
+        total_greetings: counter.total().await?,
         total_messages: message_count().await?,
     }))
 }

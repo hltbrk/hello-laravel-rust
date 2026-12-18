@@ -1,5 +1,8 @@
 use app::models::WallMessage;
-use app::services::greeter::{Greeter, Lang};
+use std::sync::Arc;
+
+use app::services::greeter::Lang;
+use app::services::greeting_counter::{GreetingCounter, MemoryCounter};
 use laravel::model::create;
 use laravel::testing::prelude::*;
 
@@ -32,12 +35,15 @@ async fn stats_report_greetings_and_wall_messages(app: Application) -> laravel::
 }
 
 #[laravel::test]
-async fn handlers_greet_through_the_container_greeter(app: Application) {
-    let greeter = app.swap(Greeter::default());
+async fn handlers_count_greetings_through_the_container_counter(app: Application) -> laravel::Result<()> {
+    let counter = Arc::new(MemoryCounter::default());
+    app.swap_as(Arc::clone(&counter) as Arc<dyn GreetingCounter>);
 
     app.get("/hello/Ali").await.assert_ok();
     app.get("/hello/en/Veli").await.assert_ok();
     app.get("/hello/de/Hans").await.assert_not_found();
 
-    assert_eq!(greeter.total(), 2);
+    assert_eq!(counter.total().await?, 2);
+
+    Ok(())
 }
